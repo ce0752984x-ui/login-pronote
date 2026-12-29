@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portail Pronote</title>
+<style>
+@font-face { font-family: Marianne; font-weight: 400; font-display: swap;
+  src: url(https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.12.1/dist/fonts/Marianne-Regular.woff2); }
+@font-face { font-family: Marianne; font-weight: 700; font-display: swap;
+  src: url(https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.12.1/dist/fonts/Marianne-Bold.woff2); }
+:root { --bleu: #000091; --rouge: #e1000f; --info: #0063cb; --texte: #161616;
+  --gris: #f6f6f6; --bord: #dddddd; --or: #e5a000; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Marianne, Arial, sans-serif; color: var(--texte); background: #fff;
+  line-height: 1.55; min-height: 100vh; display: flex; flex-direction: column; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid #0a76f6; outline-offset: 2px; }
+
+/* ---------- En-tête ---------- */
+.entete { display: flex; gap: .85rem; align-items: center; padding: 1.4rem 1.5rem 1.1rem;
+  border-bottom: 1px solid var(--bord); box-shadow: 0 4px 12px rgba(0,0,18,.1); position: relative; }
+.entete::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px;
+  background: linear-gradient(90deg, var(--bleu) 33.33%, #fff 33.33% 66.66%, var(--rouge) 66.66%); }
+.logo { background: var(--bleu); color: #fff; font-weight: 700; padding: .65rem .7rem; }
+
+/* ---------- Contenu ---------- */
+main { flex: 1; width: 100%; max-width: 70rem; margin: 0 auto; padding: 2rem 1rem; }
+h1 { font-size: 2rem; line-height: 1.2; margin-bottom: 1.5rem; }
+h1::after { content: ""; display: block; width: 4rem; height: 4px; margin-top: .6rem; background: var(--bleu); }
+h2 { color: var(--bleu); font-size: 1.2rem; margin: .5rem 0; }
+p { margin-bottom: .75rem; }
+.intro { margin-bottom: 1.5rem; }
+
+/* Bulle d'information */
+.info { display: flex; border: 1px solid var(--info); margin-bottom: 1.5rem; }
+.info::before { content: "!"; flex: 0 0 2.6rem; text-align: center; padding-top: .8rem;
+  background: var(--info); color: #fff; font-weight: 700; font-size: 1.3rem; }
+.info p { margin: 0; padding: .9rem 1rem; white-space: pre-line; overflow-wrap: anywhere; }
+.info.attention { border-color: var(--texte); }
+.info.attention::before { background: var(--texte); }
+.info.urgent { border-color: var(--rouge); }
+.info.urgent::before { background: var(--rouge); }
+
+/* Cartes */
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
+.grille .carte { margin-bottom: 0; }
+.carte { border: 1px solid var(--bord); border-bottom: 4px solid var(--bleu); padding: 1.25rem; margin-bottom: 1rem; }
+.carte.urgent { border-bottom-color: var(--rouge); }
+.carte-head { display: flex; align-items: center; gap: .4rem; margin-bottom: .4rem; }
+.tag-last { background: var(--gris); color: #3a3a3a; border-radius: .25rem; padding: .05rem .45rem;
+  font-size: .75rem; font-weight: 700; }
+.icon-btn { background: none; border: 0; cursor: pointer; font-size: 1.2rem; line-height: 1;
+  color: #3a3a3a; padding: .15rem .25rem; margin-left: auto; }
+.icon-btn.star:hover { color: var(--or); }
+.icon-btn.star.on { color: var(--or); }
+.badge { background: #e8edff; color: var(--info); border-radius: .25rem; padding: .1rem .5rem;
+  font-size: .8rem; font-weight: 700; }
+.urgent .badge { background: var(--rouge); color: #fff; }
+.carte-actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-top: .6rem; }
+.carte-actions .btn { margin-top: 0; }
+.sub { color: #3a3a3a; }
+.lien { color: var(--bleu); text-decoration: underline; }
+
+/* Barre d'outils publique */
+.toolbar-public { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+.toolbar-public input[type=search] { flex: 1; min-width: 12rem; margin: 0; }
+
+/* Boutons */
+.btn { font: inherit; background: var(--bleu); color: #fff; border: 1px solid var(--bleu);
+  padding: .5rem 1rem; cursor: pointer; display: inline-block; text-decoration: none; line-height: 1.4; }
+.btn:hover { background: #1212ff; }
+.btn.secondaire { background: #fff; color: var(--bleu); }
+.btn.secondaire:hover { background: #e8edff; }
+.btn.danger { background: var(--rouge); border-color: var(--rouge); }
+.btn.danger:hover { background: #ff2b39; }
+.btn.small { padding: .25rem .6rem; font-size: .85rem; }
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+.actions { display: flex; gap: .75rem; margin-top: 1.2rem; flex-wrap: wrap; }
+
+/* Champs */
+input, select, textarea { font: inherit; width: 100%; padding: .55rem .75rem; margin-bottom: 1rem;
+  background: #eee; border: 0; border-radius: .25rem .25rem 0 0; box-shadow: inset 0 -2px 0 #3a3a3a; }
+input[type=checkbox], input[type=radio] { width: auto; margin-right: .4rem; }
+input.bad { box-shadow: inset 0 -2px 0 var(--rouge); background: #fff5f5; }
+textarea { min-height: 5rem; resize: vertical; }
+label.f { display: block; font-size: .85rem; font-weight: 700; margin: .8rem 0 .25rem; }
+
+/* Bascule (case à cocher) */
+.case { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; white-space: nowrap; }
+.case input { width: auto; margin: 0; }
+.case.danger { color: var(--rouge); }
+
+/* Pied de page */
+footer { border-top: 2px solid var(--bleu); padding: 1.5rem; text-align: center; font-weight: 700; }
+footer button { font: inherit; font-weight: 400; background: none; border: 0; color: #3a3a3a;
+  text-decoration: underline; cursor: pointer; margin-top: .5rem; }
+
+/* Connexion admin */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,18,.6); display: grid; place-items: center;
+  padding: 1rem; z-index: 50; }
+.modal { background: #fff; border: 1px solid var(--bord); border-top: 4px solid var(--bleu);
+  padding: 1.5rem; width: 100%; max-width: 24rem; }
+.modal h3 { font-size: 1.25rem; margin-bottom: .4rem; color: var(--bleu); }
+.err { color: var(--rouge); font-size: .9rem; min-height: 1.3em; margin-top: .4rem; }
+
+/* Administration */
+#admin { position: fixed; inset: 0; background: #fff; z-index: 40; overflow: auto; }
+.adminbar { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--bord);
+  padding: .8rem 1.25rem; display: flex; gap: 1rem; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; }
+.adminbar strong { color: var(--bleu); font-size: 1.05rem; }
+.adminbar .r { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.pill { font-size: .82rem; font-weight: 700; padding: .2rem .55rem; background: #e8edff;
+  color: var(--info); border-radius: .25rem; }
+.pill.bad { background: var(--rouge); color: #fff; }
+.shell { max-width: 70rem; margin: 1.2rem auto; padding: 0 1rem 3rem; display: grid;
+  grid-template-columns: 13rem 1fr; gap: 1.4rem; align-items: start; }
+.tabs { display: flex; flex-direction: column; gap: .25rem; position: sticky; top: 5rem; }
+.tab { font: inherit; background: #fff; border: 1px solid var(--bord); border-left: 4px solid transparent;
+  padding: .6rem .8rem; text-align: left; cursor: pointer; display: flex; justify-content: space-between;
+  gap: .5rem; align-items: center; }
+.tab:hover { background: var(--gris); }
+.tab[aria-selected=true] { border-left-color: var(--bleu); background: var(--gris); font-weight: 700; }
+.tab small { font-weight: 700; color: var(--info); }
+.box { border: 1px solid var(--bord); padding: 1.1rem; margin-bottom: 1rem; background: #fff; }
+.box h3 { font-size: 1.05rem; margin-bottom: .2rem; color: var(--bleu); }
+.hint { color: #3a3a3a; font-size: .9rem; margin-bottom: .6rem; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.line { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.line .grow { flex: 1; min-width: 12rem; }
+.line input, .line select, .line textarea { margin-bottom: 0; }
+.line select { width: auto; }
+.between { justify-content: space-between; margin-top: .9rem; }
+.none { color: #3a3a3a; text-align: center; padding: 1rem; }
+.toolbar { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+.toolbar .search { flex: 1; min-width: 12rem; margin: 0; }
+.sched-on { color: var(--rouge); font-weight: 700; font-size: .85rem; }
+.toast { position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); background: var(--bleu);
+  color: #fff; padding: .5rem .5rem .5rem 1.1rem; z-index: 60; display: flex; align-items: center;
+  gap: .8rem; font-weight: 400; max-width: 92vw; }
+.toast .btn { background: #fff; color: var(--bleu); border-color: #fff; }
+.toast .btn:hover { background: #e8edff; }
+.qr-wrap { text-align: center; margin: 1rem 0; }
+.qr-wrap img { max-width: 100%; border: 1px solid var(--bord); }
+
+@media (max-width: 760px) {
+  .shell { grid-template-columns: 1fr; }
+  .tabs { flex-direction: row; overflow-x: auto; position: static; }
+  .tab { white-space: nowrap; border-left: 1px solid var(--bord); border-bottom: 3px solid transparent; }
+  .tab[aria-selected=true] { border-left-color: var(--bord); border-bottom-color: var(--bleu); }
+  .row { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) { h1 { font-size: 1.6rem; } }
+</style>
+</head>
+<body>
+
+<header class="entete">
+  <span class="logo">RF</span>
+  <div><strong id="siteName">Portail Pronote</strong><br><span id="siteSub">Collège · accès des élèves, parents et personnels</span></div>
+</header>
+
+<main>
+  <h1 id="pageTitle">Choisissez votre espace</h1>
+  <p class="intro" id="intro">Sélectionnez l’espace qui vous correspond pour vous connecter à Pronote.</p>
+  <div id="banners"></div>
+  <div id="view"></div>
+</main>
+
+<footer>Liberté · Égalité · Fraternité<br><button id="openAdmin" type="button">Administration</button></footer>
+
+<div id="login" class="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="lt">
+    <h3 id="lt">Accès administrateur</h3>
+    <label class="f" for="code">Code d’accès</label>
+    <input id="code" type="password" inputmode="numeric" autocomplete="off">
+    <div class="err" id="loginErr" role="alert"></div>
+    <div class="actions" style="margin-top:.8rem">
+      <button class="btn" id="loginOk" type="button">Entrer</button>
+      <button class="btn secondaire" id="loginCancel" type="button">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div id="qrModal" class="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <h3 id="qrTitle">QR code</h3>
+    <div class="qr-wrap" id="qrBody"></div>
+    <div class="actions">
+      <button class="btn secondaire" id="qrClose" type="button">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<div id="admin" hidden></div>
+
+<script>
+/* =====================================================================
+   FIREBASE (via fetch, sans SDK, sans authentification)
+   Un seul document : portail/public
+   Le code admin y est stocké sous forme d'empreinte (hash), pas en clair.
+   ===================================================================== */
+const FB = { apiKey: "AIzaSyDf0A2HJc0BKtLEJZDBNuKYD7VJLGcwmWU", projectId: "login-pronote" };
+const DOC = `https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/portail/public?key=${FB.apiKey}`;
+const DEFAULT_CODE = "45333";
+
+async function hashCode(code){
+  try{
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("portail-pronote:" + code));
+    return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");
+  }catch(e){ return "plain:" + code; }
+}
+
+const Store = {
+  async loadPublic(){
+    const r = await fetch(DOC);
+    if(r.status === 404) return null;
+    if(!r.ok) throw new Error(String(r.status));
+    const j = await r.json();
+    const v = j.fields && j.fields.json && j.fields.json.stringValue;
+    return v ? JSON.parse(v) : null;
+  },
+  async savePublic(data){
+    try{
+      const r = await fetch(DOC, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fields: { json: { stringValue: JSON.stringify(data) } } })
+      });
+      return r.ok;
+    }catch(e){ return false; }
+  }
+};
+
+const DEFAULTS = {
+  siteName: "Portail Pronote",
+  siteSub: "Collège · accès des élèves, parents et personnels",
+  contactEmail: "",
+  globalBlock: { on: false, msg: "Les connexions à Pronote sont momentanément suspendues. Merci de réessayer plus tard." },
+  banners: [{ id: "b1", text: "Bienvenue sur le portail de connexion Pronote.", type: "info", on: true }],
+  spaces: [
+    { id: "s1", name: "Élèves", url: "https://exemple.fr/pronote/eleve", desc: "Notes, emploi du temps et cahier de textes.", blocked: false, msg: "", blockFrom: "", blockTo: "" },
+    { id: "s2", name: "Parents", url: "https://exemple.fr/pronote/parent", desc: "Suivre la scolarité de votre enfant.", blocked: false, msg: "", blockFrom: "", blockTo: "" },
+    { id: "s3", name: "Professeurs", url: "https://exemple.fr/pronote/professeur", desc: "Appel, notes et cahier de textes.", blocked: false, msg: "", blockFrom: "", blockTo: "" },
+    { id: "s4", name: "Vie scolaire", url: "https://exemple.fr/pronote/vie-scolaire", desc: "Absences, retards et punitions.", blocked: false, msg: "", blockFrom: "", blockTo: "" }
+  ]
+};
+
+/* ---------- Outils ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => "x" + Math.random().toString(36).slice(2, 9);
+const okUrl = u => /^https?:\/\/\S+$/i.test(u || "");
+
+/* ---------- Stockage local (favoris + dernière visite) ---------- */
+const FAV_KEY = "portail-pronote:favs";
+const LAST_KEY = "portail-pronote:last";
+function getFavs(){ try{ return new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]")); }catch(e){ return new Set(); } }
+function setFavs(s){ try{ localStorage.setItem(FAV_KEY, JSON.stringify([...s])); }catch(e){} }
+function getLast(){ try{ return localStorage.getItem(LAST_KEY) || ""; }catch(e){ return ""; } }
+function setLast(id){ try{ localStorage.setItem(LAST_KEY, id); }catch(e){} }
+
+let db = JSON.parse(JSON.stringify(DEFAULTS));
+let loadError = null;
+let pubQuery = "", pubFavOnly = false;
+
+function mergeData(saved){
+  const d = JSON.parse(JSON.stringify(DEFAULTS));
+  d.codeHash = "";
+  if(!saved || typeof saved !== "object") return d;
+  if(typeof saved.codeHash === "string") d.codeHash = saved.codeHash;
+  if(typeof saved.siteName === "string" && saved.siteName.trim()) d.siteName = saved.siteName;
+  if(typeof saved.siteSub === "string") d.siteSub = saved.siteSub;
+  if(typeof saved.contactEmail === "string") d.contactEmail = saved.contactEmail;
+  if(Array.isArray(saved.spaces)) d.spaces = saved.spaces.map(s => ({
+    id: s.id || uid(), name: s.name || "", url: s.url || "", desc: s.desc || "",
+    blocked: !!s.blocked, msg: s.msg || "", blockFrom: s.blockFrom || "", blockTo: s.blockTo || ""
+  }));
+  if(Array.isArray(saved.banners)) d.banners = saved.banners.map(b => ({
+    id: b.id || uid(), text: b.text || "",
+    type: ["info","warn","alert"].includes(b.type) ? b.type : "info", on: !!b.on
+  }));
+  if(saved.globalBlock) d.globalBlock = { on: !!saved.globalBlock.on, msg: saved.globalBlock.msg || DEFAULTS.globalBlock.msg };
+  return d;
+}
+
+/* ---------- Planification de blocage ---------- */
+function inSchedule(s, now = new Date()){
+  if(!s.blockFrom && !s.blockTo) return false;
+  const from = s.blockFrom ? new Date(s.blockFrom) : null;
+  const to = s.blockTo ? new Date(s.blockTo) : null;
+  if(from && now < from) return false;
+  if(to && now > to) return false;
+  return true;
+}
+function isBlocked(s){ return db.globalBlock.on || !!s.blocked || inSchedule(s); }
+function blockMsg(s){ return db.globalBlock.on ? db.globalBlock.msg : (s.msg.trim() || db.globalBlock.msg); }
+
+/* ---------- En-tête ---------- */
+function renderHeader(){
+  const n = $("#siteName"), sub = $("#siteSub");
+  if(n) n.textContent = db.siteName || "Portail Pronote";
+  if(sub) sub.textContent = db.siteSub || "";
+  document.title = db.siteName || "Portail Pronote";
+}
+
+/* ---------- Page publique ---------- */
+function renderBanners(){
+  $("#banners").innerHTML = db.banners.filter(b => b.on && b.text.trim())
+    .map(b => {
+      const cls = b.type === "alert" ? "info urgent" : (b.type === "warn" ? "info attention" : "info");
+      const role = b.type === "alert" ? "alert" : "status";
+      return `<div class="${cls}" role="${role}"><p>${esc(b.text)}</p></div>`;
+    }).join("");
+}
+
+function reportLink(space){
+  if(!db.contactEmail) return "";
+  const subj = encodeURIComponent("Problème portail Pronote" + (space ? " - " + space.name : ""));
+  const body = encodeURIComponent(
+    "Bonjour,\n\nJe signale un problème concernant " + (space ? "l'espace \"" + space.name + "\"" : "le portail") + ".\n" +
+    (space && space.url ? "Lien : " + space.url + "\n" : "") +
+    "\nDescription du problème :\n"
+  );
+  return `<p class="sub" style="margin-top:.7rem;font-size:.85rem">Un problème ? <a class="lien" href="mailto:${esc(db.contactEmail)}?subject=${subj}&body=${body}">Signaler</a></p>`;
+}
+
+async function copyText(text, okMsg){
+  try{
+    await navigator.clipboard.writeText(text);
+    toast(okMsg || "Copié");
+  }catch(e){ toast("Copie impossible"); }
+}
+
+async function shareSpace(s){
+  const url = location.origin + location.pathname + "#/espace/" + s.id;
+  const data = { title: s.name, text: s.desc, url };
+  if(navigator.share){
+    try{ await navigator.share(data); return; }
+    catch(e){ if(e.name === "AbortError") return; }
+  }
+  copyText(url, "Lien copié dans le presse-papiers");
+}
+
+function toggleFav(id){
+  const favs = getFavs();
+  if(favs.has(id)) favs.delete(id); else favs.add(id);
+  setFavs(favs);
+  const on = favs.has(id);
+  document.querySelectorAll("[data-fav]").forEach(b => {
+    if(b.dataset.fav !== id) return;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+    b.setAttribute("aria-label", on ? "Retirer des favoris" : "Ajouter aux favoris");
+    b.textContent = on ? "★" : "☆";
+  });
+  if(pubFavOnly) filterPublic();
+}
+
+function filterPublic(){
+  const q = pubQuery.toLowerCase().trim();
+  const favs = getFavs();
+  let visible = 0;
+  document.querySelectorAll("[data-space-card]").forEach(el => {
+    const s = db.spaces.find(x => x.id === el.dataset.spaceCard);
+    if(!s) return;
+    const matchQ = !q || (s.name + " " + s.desc + " " + s.url).toLowerCase().includes(q);
+    const matchFav = !pubFavOnly || favs.has(s.id);
+    const show = matchQ && matchFav;
+    el.hidden = !show;
+    if(show) visible++;
+  });
+  const empty = $("#pubEmpty");
+  if(empty) empty.hidden = visible > 0;
+}
+
+function renderView(){
+  const title = $("#pageTitle"), intro = $("#intro");
+
+  if(loadError){
+    title.textContent = "Portail indisponible";
+    intro.hidden = true;
+    $("#view").innerHTML = `<div class="info urgent" role="alert"><p>Le portail est momentanément indisponible.<br>Erreur : ${esc(loadError)}</p></div>
+      <button class="btn" id="retry" type="button">Réessayer</button>`;
+    $("#retry").onclick = init;
+    return;
+  }
+
+  const m = location.hash.match(/^#\/espace\/([\w-]+)$/);
+  const idx = m ? db.spaces.findIndex(s => s.id === m[1]) : -1;
+
+  if(idx > -1){
+    title.textContent = "Confirmation";
+    intro.hidden = true;
+    return renderConfirm(db.spaces[idx]);
+  }
+
+  if(m && idx === -1){
+    history.replaceState(null, "", location.pathname + location.search + "#/");
+  }
+
+  title.textContent = "Choisissez votre espace";
+  intro.hidden = false;
+
+  if(!db.spaces.length){
+    $("#view").innerHTML = `<div class="carte"><span class="badge">Information</span>
+      <h2>Aucun espace disponible</h2>
+      <p>Aucun espace n’est disponible pour le moment.</p></div>`;
+    return;
+  }
+
+  const favs = getFavs();
+  const last = getLast();
+
+  const cards = db.spaces.map(s => {
+    const fav = favs.has(s.id);
+    const blocked = isBlocked(s);
+    return `
+    <article class="carte ${blocked ? "urgent" : ""}" data-space-card="${esc(s.id)}">
+      <div class="carte-head">
+        <span class="badge">${blocked ? "Accès bloqué" : "Espace"}</span>
+        ${last === s.id ? `<span class="tag-last">Dernière visite</span>` : ""}
+        <button class="icon-btn star ${fav ? "on" : ""}" data-fav="${esc(s.id)}" type="button"
+          aria-pressed="${fav}" aria-label="${fav ? "Retirer des favoris" : "Ajouter aux favoris"}">${fav ? "★" : "☆"}</button>
+      </div>
+      <h2>${esc(s.name || "Sans nom")}</h2>
+      <p>${esc(s.desc)}</p>
+      <div class="carte-actions">
+        <a class="btn ${blocked ? "secondaire" : ""}" href="#/espace/${esc(s.id)}">${blocked ? "Voir le message" : "Se connecter"}</a>
+        <button class="btn secondaire small" data-qr="${esc(s.id)}" type="button" ${okUrl(s.url) ? "" : "disabled"} aria-label="Afficher le QR code">QR</button>
+        <button class="btn secondaire small" data-share="${esc(s.id)}" type="button" aria-label="Partager cet espace">Partager</button>
+      </div>
+    </article>`;
+  }).join("");
+
+  $("#view").innerHTML = `
+    <div class="toolbar-public">
+      <input type="search" id="pubSearch" placeholder="Rechercher un espace…" aria-label="Rechercher un espace">
+      <label class="case"><input type="checkbox" id="favOnly" ${pubFavOnly ? "checked" : ""}> Favoris seulement</label>
+    </div>
+    <div class="grille" id="pubGrid">${cards}</div>
+    <div class="carte" id="pubEmpty" hidden>
+      <span class="badge">Information</span>
+      <h2>Aucun résultat</h2>
+      <p>Aucun espace ne correspond à votre recherche.</p>
+    </div>
+    ${db.contactEmail ? `<p class="sub" style="margin-top:1.5rem;font-size:.85rem">Un problème ? <a class="lien" href="mailto:${esc(db.contactEmail)}">Signaler</a></p>` : ""}`;
+
+  const si = $("#pubSearch"); if(si) si.value = pubQuery;
+  filterPublic();
+}
+
+function renderConfirm(s){
+  setLast(s.id);
+  $("#view").innerHTML = `
+    <article class="carte">
+      <span class="badge">Connexion</span>
+      <h2 id="q" tabindex="-1">Souhaitez-vous vous connecter à Pronote en mode ${esc(s.name || "cet espace")} ?</h2>
+      <p class="sub">Vous serez redirigé vers la page de connexion de cet espace.</p>
+      <div id="result" aria-live="polite"></div>
+      <div class="actions" id="choices">
+        <button class="btn" id="yes" type="button">Oui, me connecter</button>
+        <button class="btn secondaire" id="no" type="button">Non, retour</button>
+      </div>
+      <p class="sub" style="margin-top:.9rem;font-size:.85rem"><a href="#" class="lien" id="shareC">Partager ce lien</a></p>
+    </article>`;
+  window.scrollTo(0, 0);
+  $("#q").focus({ preventScroll: true });
+  $("#no").onclick = goHome;
+  $("#shareC").onclick = e => { e.preventDefault(); shareSpace(s); };
+  $("#yes").onclick = () => {
+    if(isBlocked(s)){
+      $("#result").innerHTML = `<div class="info urgent" role="alert"><p><strong>Accès bloqué</strong><br>${esc(blockMsg(s))}</p></div>` + reportLink(s);
+      $("#choices").innerHTML = `<button class="btn secondaire" id="back" type="button">Retour aux espaces</button>`;
+      $("#back").onclick = goHome;
+    }else if(okUrl(s.url)){
+      $("#yes").disabled = true; $("#yes").textContent = "Redirection en cours…";
+      try{ location.assign(s.url); }catch(e){}
+      setTimeout(() => {
+        const r = $("#result"), y = $("#yes"); if(!r || !y) return;
+        r.innerHTML = `<p class="sub">Rien ne se passe ? <a class="lien" href="${esc(s.url)}" target="_blank" rel="noopener">Ouvrir le lien dans un nouvel onglet</a></p>`;
+        y.disabled = false; y.textContent = "Oui, me connecter";
+      }, 2500);
+    }else{
+      $("#result").innerHTML = `<div class="info urgent" role="alert"><p><strong>Lien non configuré</strong><br>Le lien de cet espace n’a pas encore été renseigné par l’administrateur.</p></div>` + reportLink(s);
+    }
+  };
+}
+function goHome(){ if(location.hash !== "#/") location.hash = "#/"; renderView(); window.scrollTo(0, 0); }
+
+window.addEventListener("hashchange", renderView);
+window.addEventListener("pageshow", e => { if(e.persisted) renderView(); });
+
+/* ---------- Événements publics (délégation sur #view) ---------- */
+$("#view").addEventListener("click", e => {
+  const t = e.target.closest("button, a"); if(!t) return;
+  const d = t.dataset;
+  if(d.fav){ toggleFav(d.fav); return; }
+  if(d.qr){
+    const s = db.spaces.find(x => x.id === d.qr);
+    if(s) showQR(s);
+    return;
+  }
+  if(d.share){
+    const s = db.spaces.find(x => x.id === d.share);
+    if(s) shareSpace(s);
+    return;
+  }
+});
+$("#view").addEventListener("input", e => {
+  if(e.target.id === "pubSearch"){
+    pubQuery = e.target.value;
+    filterPublic();
+  }
+});
+$("#view").addEventListener("change", e => {
+  if(e.target.id === "favOnly"){
+    pubFavOnly = e.target.checked;
+    filterPublic();
+  }
+});
+
+/* ---------- Connexion admin ---------- */
+const loginBox = $("#login");
+function openLogin(){ if(loadError) return toast("Chargement impossible. Cliquez d’abord sur Réessayer."); loginBox.hidden = false; $("#code").value = ""; $("#loginErr").textContent = ""; $("#code").focus(); }
+function closeLogin(){ loginBox.hidden = true; $("#openAdmin").focus(); }
+async function tryLogin(){
+  const h = await hashCode($("#code").value);
+  if(h === (db.codeHash || await hashCode(DEFAULT_CODE))){ loginBox.hidden = true; openAdmin(); }
+  else{ $("#loginErr").textContent = "Code incorrect."; $("#code").select(); }
+}
+$("#openAdmin").onclick = openLogin;
+$("#loginOk").onclick = tryLogin;
+$("#loginCancel").onclick = closeLogin;
+$("#code").addEventListener("keydown", e => { if(e.key === "Enter") tryLogin(); });
+
+/* ---------- Enregistrement (anti-rafale) ---------- */
+let timer = null, dirty = false, statusText = "Enregistré", statusBad = false;
+function setStatus(t, bad){
+  statusText = t; statusBad = !!bad;
+  const el = $("#status"); if(el){ el.textContent = t; el.classList.toggle("bad", !!bad); }
+}
+function queueSave(){ dirty = true; setStatus("Enregistrement…"); clearTimeout(timer); timer = setTimeout(flush, 800); }
+async function flush(){
+  clearTimeout(timer);
+  if(!dirty) return;
+  dirty = false;
+  const ok = await Store.savePublic(db);
+  setStatus(ok ? "Enregistré" : "Erreur d’enregistrement", !ok);
+}
+function toast(t, action){
+  const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status");
+  const s = document.createElement("span"); s.textContent = t; d.appendChild(s);
+  if(action){
+    const b = document.createElement("button"); b.className = "btn small"; b.textContent = action.label;
+    b.onclick = () => { action.fn(); d.remove(); };
+    d.appendChild(b);
+  }
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), action ? 6000 : 2200);
+}
+
+/* ---------- QR code ---------- */
+function showQR(space){
+  if(!okUrl(space.url)) return toast("Lien invalide : impossible de générer le QR code");
+  const body = $("#qrBody"); body.innerHTML = "";
+  const img = document.createElement("img");
+  img.alt = "QR code vers " + space.name;
+  img.src = "https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=" + encodeURIComponent(space.url);
+  const cap = document.createElement("p"); cap.className = "sub"; cap.style.marginTop = ".6rem";
+  cap.textContent = space.name;
+  const url = document.createElement("p"); url.className = "sub"; url.style.fontSize = ".85rem";
+  url.style.wordBreak = "break-all"; url.textContent = space.url;
+  body.appendChild(img); body.appendChild(cap); body.appendChild(url);
+  $("#qrModal").hidden = false;
+  $("#qrClose").focus();
+}
+$("#qrClose").onclick = () => { $("#qrModal").hidden = true; };
+
+/* ---------- Export / Import / Reset ---------- */
+function exportConfig(){
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `portail-pronote-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  toast("Configuration exportée");
+}
+async function importConfig(file){
+  if(!confirm("Remplacer la configuration actuelle par ce fichier ?")) return;
+  try{
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    const keepCode = db.codeHash;
+    db = mergeData(parsed);
+    if(!db.codeHash) db.codeHash = keepCode;
+    dirty = true; await flush();
+    renderHeader(); renderAdmin(); renderBanners(); renderView();
+    toast("Configuration importée");
+  }catch(err){ toast("Fichier invalide"); }
+}
+async function resetConfig(){
+  if(!confirm("Réinitialiser toute la configuration (bandeaux, espaces, blocage) ? Le code d’accès est conservé.")) return;
+  const keepCode = db.codeHash;
+  db = mergeData(null);
+  db.codeHash = keepCode;
+  dirty = true; await flush();
+  renderHeader(); renderAdmin(); renderBanners(); renderView();
+  toast("Configuration réinitialisée");
+}
+
+/* ---------- Administration ---------- */
+let tab = "banners", pendingDel = null, lastDeleted = null;
+function openAdmin(){ tab = "banners"; document.body.style.overflow = "hidden"; $("#admin").hidden = false; setStatus("Enregistré"); renderAdmin(); }
+async function closeAdmin(){
+  await flush();
+  if(statusBad && !confirm("L’enregistrement a échoué. Quitter quand même ?")) return;
+  $("#admin").hidden = true; document.body.style.overflow = "";
+  renderBanners(); renderView(); $("#openAdmin").focus();
+}
+const sw = (attrs, checked, label, cls = "") => `<label class="case ${cls}"><input type="checkbox" ${attrs} ${checked ? "checked" : ""}>${label}</label>`;
+
+function renderAdmin(){
+  const tabs = [
+    ["banners","Bandeaux", db.banners.length],
+    ["spaces","Espaces", db.spaces.length],
+    ["access","Blocage général", db.globalBlock.on ? "actif" : ""],
+    ["security","Code admin", ""],
+    ["settings","Paramètres", ""]
+  ];
+  let body = "";
+
+  if(tab === "banners"){
+    body = `<div class="box"><h3>Messages en bandeau</h3><p class="hint">Affichés en haut de la page d’accueil, au-dessus de tout le reste.</p></div>` +
+      (db.banners.length ? db.banners.map(b => `
+      <div class="box"><div class="line">
+        <input type="text" class="grow" value="${esc(b.text)}" data-b="${b.id}" data-f="text" aria-label="Texte du bandeau" placeholder="Votre message">
+        <select data-b="${b.id}" data-f="type" aria-label="Type de bandeau">
+          <option value="info" ${b.type==="info"?"selected":""}>Information</option>
+          <option value="warn" ${b.type==="warn"?"selected":""}>Avertissement</option>
+          <option value="alert" ${b.type==="alert"?"selected":""}>Alerte</option>
+        </select>
+        ${sw(`data-b="${b.id}" data-f="on"`, b.on, "Affiché")}
+        <button class="btn danger small" data-delb="${b.id}" type="button">Supprimer</button>
+      </div></div>`).join("") : `<div class="box none">Aucun bandeau pour le moment.</div>`) +
+      `<button class="btn" id="addB" type="button">Ajouter un bandeau</button>`;
+  }
+
+  if(tab === "spaces"){
+    const anyBlocked = db.spaces.some(s => s.blocked);
+    body = `<div class="box"><h3>Espaces de connexion</h3><p class="hint">L’ordre ci-dessous est l’ordre d’affichage sur la page d’accueil.</p></div>
+      <div class="toolbar">
+        <input type="text" class="search" id="spaceSearch" placeholder="Rechercher un espace…" aria-label="Rechercher un espace">
+        <button class="btn secondaire small" id="blockAll" type="button" ${db.spaces.length && !db.spaces.every(s=>s.blocked) ? "" : "disabled"}>Tout bloquer</button>
+        <button class="btn secondaire small" id="unblockAll" type="button" ${anyBlocked ? "" : "disabled"}>Tout débloquer</button>
+      </div>` +
+      (db.spaces.length ? db.spaces.map((s, i) => {
+        const sched = inSchedule(s);
+        return `
+      <div class="box" data-space-box="${esc((s.name + " " + s.desc + " " + s.url).toLowerCase())}">
+        <div class="row">
+          <div><label class="f">Nom de l’espace</label><input type="text" value="${esc(s.name)}" data-s="${s.id}" data-f="name"></div>
+          <div><label class="f">Lien de redirection</label><input type="text" inputmode="url" class="${s.url && !okUrl(s.url) ? "bad" : ""}" value="${esc(s.url)}" data-s="${s.id}" data-f="url" placeholder="https://..."></div>
+        </div>
+        <label class="f">Description</label><input type="text" value="${esc(s.desc)}" data-s="${s.id}" data-f="desc">
+        <label class="f">Message de blocage de cet espace (vide = message du blocage général)</label>
+        <textarea data-s="${s.id}" data-f="msg">${esc(s.msg)}</textarea>
+        <div class="row">
+          <div><label class="f">Bloquer à partir de (optionnel)</label><input type="datetime-local" value="${esc(s.blockFrom)}" data-s="${s.id}" data-f="blockFrom"></div>
+          <div><label class="f">Jusqu’à (optionnel)</label><input type="datetime-local" value="${esc(s.blockTo)}" data-s="${s.id}" data-f="blockTo"></div>
+        </div>
+        ${sched ? `<p class="sched-on">⏳ Blocage planifié actif en ce moment.</p>` : ""}
+        <div class="line between">
+          ${sw(`data-s="${s.id}" data-f="blocked"`, s.blocked, "Bloquer cet espace", "danger")}
+          <span class="line">
+            <button class="btn secondaire small" data-test="${s.id}" type="button" ${okUrl(s.url) ? "" : "disabled"}>Tester</button>
+            <button class="btn secondaire small" data-copy="${s.id}" type="button" ${okUrl(s.url) ? "" : "disabled"}>Copier</button>
+            <button class="btn secondaire small" data-qr="${s.id}" type="button" ${okUrl(s.url) ? "" : "disabled"}>QR</button>
+            <button class="btn secondaire small" data-dup="${s.id}" type="button">Dupliquer</button>
+            <button class="btn secondaire small" data-up="${s.id}" type="button" ${i === 0 ? "disabled" : ""}>Monter</button>
+            <button class="btn secondaire small" data-down="${s.id}" type="button" ${i === db.spaces.length - 1 ? "disabled" : ""}>Descendre</button>
+            <button class="btn danger small" data-dels="${s.id}" type="button">${pendingDel === s.id ? "Confirmer la suppression" : "Supprimer"}</button>
+          </span>
+        </div>
+      </div>`; }).join("") : `<div class="box none">Aucun espace pour le moment.</div>`) +
+      `<button class="btn" id="addS" type="button">Ajouter un espace</button>`;
+  }
+
+  if(tab === "access"){
+    body = `<div class="box"><h3>Bloquer tous les accès</h3>
+      <p class="hint">Quand c’est actif, aucun espace ne redirige vers Pronote : le message ci-dessous s’affiche à la place.</p>
+      ${sw(`id="gOn"`, db.globalBlock.on, "Blocage général actif", "danger")}
+      <label class="f" for="gMsg">Message affiché aux utilisateurs</label>
+      <textarea id="gMsg">${esc(db.globalBlock.msg)}</textarea></div>`;
+  }
+
+  if(tab === "security"){
+    body = `<div class="box"><h3>Changer le code d’accès</h3>
+      <p class="hint">Ce code ouvre l’administration. 4 caractères minimum.</p>
+      <label class="f" for="nc">Nouveau code</label>
+      <input type="text" id="nc" autocomplete="off">
+      <div class="actions"><button class="btn" id="saveCode" type="button">Changer le code</button></div></div>`;
+  }
+
+  if(tab === "settings"){
+    body = `<div class="box"><h3>Identité du portail</h3>
+        <p class="hint">Ces textes apparaissent dans l’en-tête et dans le titre de l’onglet.</p>
+        <label class="f" for="sName">Nom du portail</label>
+        <input type="text" id="sName" data-g="siteName" value="${esc(db.siteName)}">
+        <label class="f" for="sSub">Sous-titre</label>
+        <input type="text" id="sSub" data-g="siteSub" value="${esc(db.siteSub)}">
+        <label class="f" for="sContact">Adresse e-mail de contact (optionnel)</label>
+        <input type="email" id="sContact" data-g="contactEmail" value="${esc(db.contactEmail || "")}">
+        <p class="hint">Affichée comme lien « Signaler » sur la page publique.</p>
+      </div>
+      <div class="box"><h3>Page publique</h3>
+        <p class="hint">Ouvrez la page telle que la voient les visiteurs, sans quitter l’administration.</p>
+        <button class="btn secondaire" id="previewBtn" type="button">Aperçu dans un nouvel onglet</button>
+      </div>
+      <div class="box"><h3>Sauvegarde</h3>
+        <p class="hint">Exportez la configuration dans un fichier JSON, ou restaurez-la depuis un fichier.</p>
+        <div class="actions" style="margin-top:0">
+          <button class="btn" id="exportConfig" type="button">Exporter la configuration</button>
+          <label class="btn secondaire" style="cursor:pointer;margin:0">
+            Importer un fichier
+            <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+          </label>
+        </div>
+      </div>
+      <div class="box"><h3>Réinitialisation</h3>
+        <p class="hint">Remet les bandeaux, espaces et réglages de blocage à leur valeur par défaut. Le code d’accès est conservé.</p>
+        <button class="btn danger" id="resetConfig" type="button">Réinitialiser la configuration</button>
+      </div>`;
+  }
+
+  const keep = $("#admin").scrollTop;
+  $("#admin").innerHTML = `
+    <div class="adminbar"><strong>Administration du portail</strong>
+      <span class="r">
+        <span class="pill ${statusBad ? "bad" : ""}" id="status" role="status">${esc(statusText)}</span>
+        <button class="btn secondaire small" id="forceSave" type="button">Enregistrer</button>
+        <button class="btn small" id="closeA" type="button">Quitter</button>
+      </span></div>
+    <div class="shell">
+      <div class="tabs" role="tablist">${tabs.map(t => `<button class="tab" role="tab" data-tab="${t[0]}" aria-selected="${tab === t[0]}">${t[1]}${t[2] !== "" ? `<small>${t[2]}</small>` : ""}</button>`).join("")}</div>
+      <div>${body}</div>
+    </div>`;
+  $("#admin").scrollTop = keep;
+}
+
+/* ---------- Filtre de recherche admin ---------- */
+function filterSpaces(){
+  const q = ($("#spaceSearch")?.value || "").toLowerCase().trim();
+  document.querySelectorAll("[data-space-box]").forEach(el => {
+    el.hidden = q && !el.dataset.spaceBox.includes(q);
+  });
+}
+
+/* ---------- Événements admin ---------- */
+const A = $("#admin");
+function move(arr, id, d){
+  const i = arr.findIndex(x => x.id === id), j = i + d;
+  if(i < 0 || j < 0 || j >= arr.length) return;
+  [arr[i], arr[j]] = [arr[j], arr[i]];
+}
+
+A.addEventListener("click", async e => {
+  const t = e.target.closest("button"); if(!t) return;
+  const d = t.dataset;
+
+  if(d.tab){ tab = d.tab; renderAdmin(); return; }
+  if(t.id === "closeA") return closeAdmin();
+  if(t.id === "forceSave"){ await flush(); toast(statusBad ? "Erreur d’enregistrement" : "Enregistré"); return; }
+  if(t.id === "previewBtn"){ window.open(location.pathname + location.search, "_blank"); return; }
+  if(t.id === "exportConfig"){ exportConfig(); return; }
+  if(t.id === "resetConfig"){ await resetConfig(); return; }
+  if(t.id === "addB") db.banners.push({ id: uid(), text: "", type: "info", on: true });
+  else if(t.id === "addS") db.spaces.push({ id: uid(), name: "Nouvel espace", url: "", desc: "", blocked: false, msg: "", blockFrom: "", blockTo: "" });
+  else if(t.id === "blockAll") db.spaces.forEach(s => s.blocked = true);
+  else if(t.id === "unblockAll") db.spaces.forEach(s => s.blocked = false);
+  else if(d.delb){
+    const idx = db.banners.findIndex(b => b.id === d.delb);
+    if(idx > -1){
+      const [removed] = db.banners.splice(idx, 1);
+      lastDeleted = { kind: "banner", item: removed, index: idx };
+      queueSave(); renderAdmin();
+      toast("Bandeau supprimé", { label: "Annuler", fn: () => {
+        if(!lastDeleted || lastDeleted.kind !== "banner") return;
+        db.banners.splice(lastDeleted.index, 0, lastDeleted.item);
+        lastDeleted = null; queueSave(); renderAdmin();
+      }});
+      return;
+    }
+  }
+  else if(d.dels){
+    if(pendingDel !== d.dels){
+      pendingDel = d.dels; renderAdmin();
+      setTimeout(() => { if(pendingDel === d.dels){ pendingDel = null; if(!$("#admin").hidden) renderAdmin(); } }, 3500);
+      return;
+    }
+    pendingDel = null;
+    const idx = db.spaces.findIndex(s => s.id === d.dels);
+    if(idx > -1){
+      const [removed] = db.spaces.splice(idx, 1);
+      lastDeleted = { kind: "space", item: removed, index: idx };
+      queueSave(); renderAdmin();
+      toast("Espace supprimé", { label: "Annuler", fn: () => {
+        if(!lastDeleted || lastDeleted.kind !== "space") return;
+        db.spaces.splice(lastDeleted.index, 0, lastDeleted.item);
+        lastDeleted = null; queueSave(); renderAdmin();
+      }});
+      return;
+    }
+  }
+  else if(d.up) move(db.spaces, d.up, -1);
+  else if(d.down) move(db.spaces, d.down, 1);
+  else if(d.dup){
+    const idx = db.spaces.findIndex(s => s.id === d.dup);
+    if(idx > -1){
+      const copy = { ...db.spaces[idx], id: uid(), name: db.spaces[idx].name + " (copie)" };
+      db.spaces.splice(idx + 1, 0, copy);
+    }
+  }
+  else if(d.test){
+    const s = db.spaces.find(x => x.id === d.test);
+    if(s && okUrl(s.url)) window.open(s.url, "_blank", "noopener");
+    return;
+  }
+  else if(d.copy){
+    const s = db.spaces.find(x => x.id === d.copy);
+    if(s && okUrl(s.url)) copyText(s.url, "Lien copié dans le presse-papiers");
+    return;
+  }
+  else if(d.qr){
+    const s = db.spaces.find(x => x.id === d.qr);
+    if(s) showQR(s);
+    return;
+  }
+  else if(t.id === "saveCode"){
+    const v = $("#nc").value.trim();
+    if(v.length < 4) return toast("Code trop court (4 minimum)");
+    db.codeHash = await hashCode(v); dirty = true; await flush(); const ok = !statusBad;
+    if(!ok) return toast("Erreur d’enregistrement");
+    $("#nc").value = ""; return toast("Code modifié");
+  }
+  else return;
+  queueSave(); renderAdmin();
+});
+
+function apply(el, v){
+  if(el.dataset.b){
+    const b = db.banners.find(x => x.id === el.dataset.b); if(!b) return;
+    b[el.dataset.f] = v;
+  }else if(el.dataset.s){
+    const s = db.spaces.find(x => x.id === el.dataset.s); if(!s) return;
+    s[el.dataset.f] = v;
+    if(el.dataset.f === "url") el.classList.toggle("bad", !!v && !okUrl(v));
+  }else if(el.dataset.g){
+    db[el.dataset.g] = v;
+    renderHeader();
+  }
+  else if(el.id === "gOn"){ db.globalBlock.on = v; }
+  else if(el.id === "gMsg"){ db.globalBlock.msg = v; }
+  else return;
+  queueSave();
+}
+
+A.addEventListener("input", e => {
+  const el = e.target;
+  if(el.id === "spaceSearch"){ filterSpaces(); return; }
+  if(el.type === "checkbox" || el.tagName === "SELECT" || el.id === "nc") return;
+  apply(el, el.value);
+});
+
+A.addEventListener("change", e => {
+  const el = e.target;
+  if(el.id === "importFile"){ if(el.files[0]) importConfig(el.files[0]); el.value = ""; return; }
+  if(el.type === "checkbox") apply(el, el.checked);
+  else if(el.tagName === "SELECT") apply(el, el.value);
+  else if(el.dataset.f === "url"){
+    let v = el.value.trim();
+    if(v && !/^https?:\/\//i.test(v) && /^[\w-]+(\.[\w-]+)+/.test(v)) v = "https://" + v;
+    el.value = v; apply(el, v);
+  }
+  else if(el.dataset.f === "blockFrom" || el.dataset.f === "blockTo"){
+    apply(el, el.value); renderAdmin();
+    return;
+  }
+  if(el.id === "gOn") renderAdmin();
+});
+
+/* ---------- Raccourcis clavier ---------- */
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape"){
+    if(!loginBox.hidden) return closeLogin();
+    if(!$("#qrModal").hidden){ $("#qrModal").hidden = true; return; }
+    if(!$("#admin").hidden){ closeAdmin(); return; }
+    return;
+  }
+  if(!loginBox.hidden || !$("#qrModal").hidden || !$("#admin").hidden) return;
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  const tgt = e.target;
+  if(tgt && (tgt.tagName === "INPUT" || tgt.tagName === "TEXTAREA" || tgt.tagName === "SELECT" || tgt.isContentEditable)) return;
+  if(location.hash && location.hash !== "#/") return;
+  const n = parseInt(e.key, 10);
+  if(n >= 1 && n <= 9 && db.spaces[n-1]){
+    location.hash = "#/espace/" + db.spaces[n-1].id;
+  }
+});
+
+/* ---------- Rafraîchissement automatique ---------- */
+async function refreshIfChanged(){
+  if(loadError) return;
+  if(document.hidden) return;
+  if(!$("#admin").hidden || !loginBox.hidden) return;
+  try{
+    const fresh = mergeData(await Store.loadPublic());
+    if(!fresh.codeHash) fresh.codeHash = await hashCode(DEFAULT_CODE);
+    if(JSON.stringify(fresh) === JSON.stringify(db)) return;
+    const active = document.activeElement;
+    const activeId = active && active.id ? active.id : null;
+    db = fresh;
+    renderHeader(); renderBanners(); renderView();
+    if(activeId){
+      const el = document.getElementById(activeId);
+      if(el && typeof el.focus === "function") el.focus();
+    }
+  }catch(e){ /* silencieux */ }
+}
+setInterval(refreshIfChanged, 60000);
+document.addEventListener("visibilitychange", () => { if(!document.hidden) refreshIfChanged(); });
+
+/* ---------- Démarrage ---------- */
+async function init(){
+  $("#view").innerHTML = `<div class="carte"><span class="badge">Information</span><p>Chargement…</p></div>`;
+  try{ db = mergeData(await Store.loadPublic()); if(!db.codeHash) db.codeHash = await hashCode(DEFAULT_CODE); loadError = null; }
+  catch(e){ loadError = e && e.message ? e.message : "réseau"; }
+  renderHeader(); renderBanners(); renderView();
+}
+init();
+</script>
+</body>
+</html>
