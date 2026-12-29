@@ -17,14 +17,12 @@ body { font-family: Marianne, Arial, sans-serif; color: var(--texte); background
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid #0a76f6; outline-offset: 2px; }
 
-/* ---------- En-tête ---------- */
 .entete { display: flex; gap: .85rem; align-items: center; padding: 1.4rem 1.5rem 1.1rem;
   border-bottom: 1px solid var(--bord); box-shadow: 0 4px 12px rgba(0,0,18,.1); position: relative; }
 .entete::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px;
   background: linear-gradient(90deg, var(--bleu) 33.33%, #fff 33.33% 66.66%, var(--rouge) 66.66%); }
 .logo { background: var(--bleu); color: #fff; font-weight: 700; padding: .65rem .7rem; }
 
-/* ---------- Contenu ---------- */
 main { flex: 1; width: 100%; max-width: 70rem; margin: 0 auto; padding: 2rem 1rem; }
 h1 { font-size: 2rem; line-height: 1.2; margin-bottom: 1.5rem; }
 h1::after { content: ""; display: block; width: 4rem; height: 4px; margin-top: .6rem; background: var(--bleu); }
@@ -32,7 +30,6 @@ h2 { color: var(--bleu); font-size: 1.2rem; margin: .5rem 0; }
 p { margin-bottom: .75rem; }
 .intro { margin-bottom: 1.5rem; }
 
-/* Bulle d'information */
 .info { display: flex; border: 1px solid var(--info); margin-bottom: 1.5rem; }
 .info::before { content: "!"; flex: 0 0 2.6rem; text-align: center; padding-top: .8rem;
   background: var(--info); color: #fff; font-weight: 700; font-size: 1.3rem; }
@@ -42,7 +39,6 @@ p { margin-bottom: .75rem; }
 .info.urgent { border-color: var(--rouge); }
 .info.urgent::before { background: var(--rouge); }
 
-/* Cartes */
 .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
 .grille .carte { margin-bottom: 0; }
 .carte { border: 1px solid var(--bord); border-bottom: 4px solid var(--bleu); padding: 1.25rem; margin-bottom: 1rem; }
@@ -62,11 +58,9 @@ p { margin-bottom: .75rem; }
 .sub { color: #3a3a3a; }
 .lien { color: var(--bleu); text-decoration: underline; }
 
-/* Barre d'outils publique */
 .toolbar-public { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
 .toolbar-public input[type=search] { flex: 1; min-width: 12rem; margin: 0; }
 
-/* Boutons */
 .btn { font: inherit; background: var(--bleu); color: #fff; border: 1px solid var(--bleu);
   padding: .5rem 1rem; cursor: pointer; display: inline-block; text-decoration: none; line-height: 1.4; }
 .btn:hover { background: #1212ff; }
@@ -78,7 +72,6 @@ p { margin-bottom: .75rem; }
 .btn:disabled { opacity: .6; cursor: not-allowed; }
 .actions { display: flex; gap: .75rem; margin-top: 1.2rem; flex-wrap: wrap; }
 
-/* Champs */
 input, select, textarea { font: inherit; width: 100%; padding: .55rem .75rem; margin-bottom: 1rem;
   background: #eee; border: 0; border-radius: .25rem .25rem 0 0; box-shadow: inset 0 -2px 0 #3a3a3a; }
 input[type=checkbox], input[type=radio] { width: auto; margin-right: .4rem; }
@@ -86,17 +79,14 @@ input.bad { box-shadow: inset 0 -2px 0 var(--rouge); background: #fff5f5; }
 textarea { min-height: 5rem; resize: vertical; }
 label.f { display: block; font-size: .85rem; font-weight: 700; margin: .8rem 0 .25rem; }
 
-/* Bascule (case à cocher) */
 .case { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; white-space: nowrap; }
 .case input { width: auto; margin: 0; }
 .case.danger { color: var(--rouge); }
 
-/* Pied de page */
 footer { border-top: 2px solid var(--bleu); padding: 1.5rem; text-align: center; font-weight: 700; }
 footer button { font: inherit; font-weight: 400; background: none; border: 0; color: #3a3a3a;
   text-decoration: underline; cursor: pointer; margin-top: .5rem; }
 
-/* Connexion admin */
 .overlay { position: fixed; inset: 0; background: rgba(0,0,18,.6); display: grid; place-items: center;
   padding: 1rem; z-index: 50; }
 .modal { background: #fff; border: 1px solid var(--bord); border-top: 4px solid var(--bleu);
@@ -104,7 +94,6 @@ footer button { font: inherit; font-weight: 400; background: none; border: 0; co
 .modal h3 { font-size: 1.25rem; margin-bottom: .4rem; color: var(--bleu); }
 .err { color: var(--rouge); font-size: .9rem; min-height: 1.3em; margin-top: .4rem; }
 
-/* Administration */
 #admin { position: fixed; inset: 0; background: #fff; z-index: 40; overflow: auto; }
 .adminbar { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--bord);
   padding: .8rem 1.25rem; display: flex; gap: 1rem; align-items: center; justify-content: space-between;
@@ -136,6 +125,10 @@ footer button { font: inherit; font-weight: 400; background: none; border: 0; co
 .toolbar { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
 .toolbar .search { flex: 1; min-width: 12rem; margin: 0; }
 .sched-on { color: var(--rouge); font-weight: 700; font-size: .85rem; }
+.url-preview { font-size: .85rem; color: #3a3a3a; margin: -0.5rem 0 1rem; overflow-wrap: anywhere; }
+.url-preview.ok { color: var(--info); }
+.url-preview.bad { color: var(--rouge); }
+.url-preview code { background: var(--gris); padding: .1rem .3rem; }
 .toast { position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); background: var(--bleu);
   color: #fff; padding: .5rem .5rem .5rem 1.1rem; z-index: 60; display: flex; align-items: center;
   gap: .8rem; font-weight: 400; max-width: 92vw; }
@@ -199,7 +192,6 @@ footer button { font: inherit; font-weight: 400; background: none; border: 0; co
 /* =====================================================================
    FIREBASE (via fetch, sans SDK, sans authentification)
    Un seul document : portail/public
-   Le code admin y est stocké sous forme d'empreinte (hash), pas en clair.
    ===================================================================== */
 const FB = { apiKey: "AIzaSyDf0A2HJc0BKtLEJZDBNuKYD7VJLGcwmWU", projectId: "login-pronote" };
 const DOC = `https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/portail/public?key=${FB.apiKey}`;
@@ -237,6 +229,7 @@ const DEFAULTS = {
   siteName: "Portail Pronote",
   siteSub: "Collège · accès des élèves, parents et personnels",
   contactEmail: "",
+  pronoteBase: "",
   globalBlock: { on: false, msg: "Les connexions à Pronote sont momentanément suspendues. Merci de réessayer plus tard." },
   banners: [{ id: "b1", text: "Bienvenue sur le portail de connexion Pronote.", type: "info", on: true }],
   spaces: [
@@ -253,7 +246,93 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const uid = () => "x" + Math.random().toString(36).slice(2, 9);
 const okUrl = u => /^https?:\/\/\S+$/i.test(u || "");
 
-/* ---------- Stockage local (favoris + dernière visite) ---------- */
+/* ---------- Résolution des URL Pronote ---------- */
+function isLocalHost(host){
+  if(!host) return false;
+  const h = String(host).split(":")[0].toLowerCase();
+  return h === "localhost" || !h.includes(".") ||
+    /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) ||
+    h.startsWith("desktop-");
+}
+
+function decodeServiceParam(param){
+  if(!param) return "";
+  let s = String(param).trim();
+  if(/%2F|%3A|%3F/i.test(s)){
+    try{ s = decodeURIComponent(s); }catch(e){}
+  }
+  s = s.replace(/^http%2F%2F/i, "http://")
+       .replace(/^https%2F%2F/i, "https://")
+       .replace(/^http\/\//i, "http://")
+       .replace(/^https\/\//i, "https://");
+  return s;
+}
+
+function resolvePronoteUrl(raw, base){
+  let v = String(raw || "").trim();
+  if(!v) return "";
+  if(/^https?:\/\//i.test(v)) return v;
+
+  function normBase(b){
+    let bb = String(b || "").trim();
+    if(!bb) return "";
+    if(!/^https?:\/\//i.test(bb)){
+      const h = bb.split("/")[0].split(":")[0];
+      bb = (isLocalHost(h) ? "http://" : "https://") + bb;
+    }
+    return bb;
+  }
+
+  /* Cas Pronote : /login?service=... ou /pronote/login?service=... */
+  if(/^\/?login(\?|$)/i.test(v) || /^\/?pronote\/login(\?|$)/i.test(v)){
+    const qIdx = v.indexOf("?");
+    const pathPart = qIdx >= 0 ? v.slice(0, qIdx) : v;
+    const queryPart = qIdx >= 0 ? v.slice(qIdx) : "";
+    const params = new URLSearchParams(queryPart);
+    const service = decodeServiceParam(params.get("service") || "");
+
+    if(okUrl(service)){
+      try{
+        const u = new URL(service);
+        let basePath = u.pathname || "/";
+        if(!basePath.endsWith("/")) basePath = basePath.slice(0, basePath.lastIndexOf("/") + 1);
+        if(!basePath) basePath = "/";
+        let loginPath = pathPart.startsWith("/") ? pathPart : "/" + pathPart;
+        const baseClean = basePath.replace(/\/+$/, "");
+        if(baseClean && loginPath.toLowerCase().startsWith(baseClean.toLowerCase() + "/")){
+          loginPath = loginPath.slice(baseClean.length);
+        }
+        loginPath = "/" + loginPath.replace(/^\/+/, "");
+        const fullPath = (baseClean ? baseClean : "") + loginPath;
+        return u.origin + fullPath + queryPart;
+      }catch(e){}
+    }
+
+    const nb = normBase(base);
+    if(nb){
+      let p = v.startsWith("/") ? v : "/" + v;
+      const baseClean = nb.replace(/\/+$/, "");
+      if(/\/pronote$/i.test(baseClean) && /^\/pronote\//i.test(p)) p = p.slice(7);
+      return baseClean + p;
+    }
+    return v;
+  }
+
+  const nb = normBase(base);
+  if(v.startsWith("/") && nb){
+    return nb.replace(/\/+$/, "") + v;
+  }
+
+  const host = v.split("/")[0].split(":")[0];
+  if(isLocalHost(host)) return "http://" + v;
+  return "https://" + v;
+}
+
+function getSpaceUrl(s){
+  return resolvePronoteUrl(s.url, db.pronoteBase);
+}
+
+/* ---------- Stockage local ---------- */
 const FAV_KEY = "portail-pronote:favs";
 const LAST_KEY = "portail-pronote:last";
 function getFavs(){ try{ return new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]")); }catch(e){ return new Set(); } }
@@ -273,6 +352,7 @@ function mergeData(saved){
   if(typeof saved.siteName === "string" && saved.siteName.trim()) d.siteName = saved.siteName;
   if(typeof saved.siteSub === "string") d.siteSub = saved.siteSub;
   if(typeof saved.contactEmail === "string") d.contactEmail = saved.contactEmail;
+  if(typeof saved.pronoteBase === "string") d.pronoteBase = saved.pronoteBase;
   if(Array.isArray(saved.spaces)) d.spaces = saved.spaces.map(s => ({
     id: s.id || uid(), name: s.name || "", url: s.url || "", desc: s.desc || "",
     blocked: !!s.blocked, msg: s.msg || "", blockFrom: s.blockFrom || "", blockTo: s.blockTo || ""
@@ -285,7 +365,6 @@ function mergeData(saved){
   return d;
 }
 
-/* ---------- Planification de blocage ---------- */
 function inSchedule(s, now = new Date()){
   if(!s.blockFrom && !s.blockTo) return false;
   const from = s.blockFrom ? new Date(s.blockFrom) : null;
@@ -297,7 +376,6 @@ function inSchedule(s, now = new Date()){
 function isBlocked(s){ return db.globalBlock.on || !!s.blocked || inSchedule(s); }
 function blockMsg(s){ return db.globalBlock.on ? db.globalBlock.msg : (s.msg.trim() || db.globalBlock.msg); }
 
-/* ---------- En-tête ---------- */
 function renderHeader(){
   const n = $("#siteName"), sub = $("#siteSub");
   if(n) n.textContent = db.siteName || "Portail Pronote";
@@ -305,7 +383,6 @@ function renderHeader(){
   document.title = db.siteName || "Portail Pronote";
 }
 
-/* ---------- Page publique ---------- */
 function renderBanners(){
   $("#banners").innerHTML = db.banners.filter(b => b.on && b.text.trim())
     .map(b => {
@@ -320,7 +397,7 @@ function reportLink(space){
   const subj = encodeURIComponent("Problème portail Pronote" + (space ? " - " + space.name : ""));
   const body = encodeURIComponent(
     "Bonjour,\n\nJe signale un problème concernant " + (space ? "l'espace \"" + space.name + "\"" : "le portail") + ".\n" +
-    (space && space.url ? "Lien : " + space.url + "\n" : "") +
+    (space && getSpaceUrl(space) ? "Lien : " + getSpaceUrl(space) + "\n" : "") +
     "\nDescription du problème :\n"
   );
   return `<p class="sub" style="margin-top:.7rem;font-size:.85rem">Un problème ? <a class="lien" href="mailto:${esc(db.contactEmail)}?subject=${subj}&body=${body}">Signaler</a></p>`;
@@ -416,6 +493,7 @@ function renderView(){
   const cards = db.spaces.map(s => {
     const fav = favs.has(s.id);
     const blocked = isBlocked(s);
+    const target = getSpaceUrl(s);
     return `
     <article class="carte ${blocked ? "urgent" : ""}" data-space-card="${esc(s.id)}">
       <div class="carte-head">
@@ -428,7 +506,7 @@ function renderView(){
       <p>${esc(s.desc)}</p>
       <div class="carte-actions">
         <a class="btn ${blocked ? "secondaire" : ""}" href="#/espace/${esc(s.id)}">${blocked ? "Voir le message" : "Se connecter"}</a>
-        <button class="btn secondaire small" data-qr="${esc(s.id)}" type="button" ${okUrl(s.url) ? "" : "disabled"} aria-label="Afficher le QR code">QR</button>
+        <button class="btn secondaire small" data-qr="${esc(s.id)}" type="button" ${okUrl(target) ? "" : "disabled"} aria-label="Afficher le QR code">QR</button>
         <button class="btn secondaire small" data-share="${esc(s.id)}" type="button" aria-label="Partager cet espace">Partager</button>
       </div>
     </article>`;
@@ -453,6 +531,7 @@ function renderView(){
 
 function renderConfirm(s){
   setLast(s.id);
+  const target = getSpaceUrl(s);
   $("#view").innerHTML = `
     <article class="carte">
       <span class="badge">Connexion</span>
@@ -474,16 +553,20 @@ function renderConfirm(s){
       $("#result").innerHTML = `<div class="info urgent" role="alert"><p><strong>Accès bloqué</strong><br>${esc(blockMsg(s))}</p></div>` + reportLink(s);
       $("#choices").innerHTML = `<button class="btn secondaire" id="back" type="button">Retour aux espaces</button>`;
       $("#back").onclick = goHome;
-    }else if(okUrl(s.url)){
+    }else if(okUrl(target)){
       $("#yes").disabled = true; $("#yes").textContent = "Redirection en cours…";
-      try{ location.assign(s.url); }catch(e){}
+      try{ location.assign(target); }catch(e){}
       setTimeout(() => {
         const r = $("#result"), y = $("#yes"); if(!r || !y) return;
-        r.innerHTML = `<p class="sub">Rien ne se passe ? <a class="lien" href="${esc(s.url)}" target="_blank" rel="noopener">Ouvrir le lien dans un nouvel onglet</a></p>`;
+        r.innerHTML = `<p class="sub">Rien ne se passe ? <a class="lien" href="${esc(target)}" target="_blank" rel="noopener">Ouvrir le lien dans un nouvel onglet</a></p>`;
         y.disabled = false; y.textContent = "Oui, me connecter";
       }, 2500);
     }else{
-      $("#result").innerHTML = `<div class="info urgent" role="alert"><p><strong>Lien non configuré</strong><br>Le lien de cet espace n’a pas encore été renseigné par l’administrateur.</p></div>` + reportLink(s);
+      const isLoginRaw = /^\/?login/i.test((s.url || "").trim());
+      const msg = isLoginRaw
+        ? "Ce lien Pronote commence par /login mais l’adresse du serveur Pronote n’a pas pu être déterminée. Renseignez l’URL complète (ex. http://desktop-f416j0f/pronote/...) ou configurez le serveur Pronote dans Administration → Paramètres."
+        : "Le lien de cet espace n’a pas encore été renseigné par l’administrateur.";
+      $("#result").innerHTML = `<div class="info urgent" role="alert"><p><strong>Lien non configuré</strong><br>${esc(msg)}</p></div>` + reportLink(s);
     }
   };
 }
@@ -492,7 +575,6 @@ function goHome(){ if(location.hash !== "#/") location.hash = "#/"; renderView()
 window.addEventListener("hashchange", renderView);
 window.addEventListener("pageshow", e => { if(e.persisted) renderView(); });
 
-/* ---------- Événements publics (délégation sur #view) ---------- */
 $("#view").addEventListener("click", e => {
   const t = e.target.closest("button, a"); if(!t) return;
   const d = t.dataset;
@@ -535,7 +617,7 @@ $("#loginOk").onclick = tryLogin;
 $("#loginCancel").onclick = closeLogin;
 $("#code").addEventListener("keydown", e => { if(e.key === "Enter") tryLogin(); });
 
-/* ---------- Enregistrement (anti-rafale) ---------- */
+/* ---------- Enregistrement ---------- */
 let timer = null, dirty = false, statusText = "Enregistré", statusBad = false;
 function setStatus(t, bad){
   statusText = t; statusBad = !!bad;
@@ -563,15 +645,16 @@ function toast(t, action){
 
 /* ---------- QR code ---------- */
 function showQR(space){
-  if(!okUrl(space.url)) return toast("Lien invalide : impossible de générer le QR code");
+  const target = getSpaceUrl(space);
+  if(!okUrl(target)) return toast("Lien invalide : impossible de générer le QR code");
   const body = $("#qrBody"); body.innerHTML = "";
   const img = document.createElement("img");
   img.alt = "QR code vers " + space.name;
-  img.src = "https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=" + encodeURIComponent(space.url);
+  img.src = "https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=" + encodeURIComponent(target);
   const cap = document.createElement("p"); cap.className = "sub"; cap.style.marginTop = ".6rem";
   cap.textContent = space.name;
   const url = document.createElement("p"); url.className = "sub"; url.style.fontSize = ".85rem";
-  url.style.wordBreak = "break-all"; url.textContent = space.url;
+  url.style.wordBreak = "break-all"; url.textContent = target;
   body.appendChild(img); body.appendChild(cap); body.appendChild(url);
   $("#qrModal").hidden = false;
   $("#qrClose").focus();
@@ -623,6 +706,20 @@ async function closeAdmin(){
 }
 const sw = (attrs, checked, label, cls = "") => `<label class="case ${cls}"><input type="checkbox" ${attrs} ${checked ? "checked" : ""}>${label}</label>`;
 
+function urlPreviewHtml(s){
+  const raw = (s.url || "").trim();
+  if(!raw) return `<span class="url-preview">Aucun lien configuré.</span>`;
+  const target = getSpaceUrl(s);
+  if(okUrl(target)){
+    const note = target !== raw ? ` <em>(complété automatiquement)</em>` : "";
+    return `<div class="url-preview ok">Lien final : <code>${esc(target)}</code>${note}</div>`;
+  }
+  if(/^\/?login/i.test(raw)){
+    return `<div class="url-preview bad">Lien relatif <code>/login</code> : renseignez l’URL complète du serveur Pronote (ex. <code>http://desktop-f416j0f/pronote/login?service=…</code>) ou le champ « Serveur Pronote » dans Paramètres.</div>`;
+  }
+  return `<div class="url-preview bad">Lien invalide : utilisez une URL complète en http:// ou https://.</div>`;
+}
+
 function renderAdmin(){
   const tabs = [
     ["banners","Bandeaux", db.banners.length],
@@ -659,12 +756,17 @@ function renderAdmin(){
       </div>` +
       (db.spaces.length ? db.spaces.map((s, i) => {
         const sched = inSchedule(s);
+        const target = getSpaceUrl(s);
+        const valid = okUrl(target);
         return `
       <div class="box" data-space-box="${esc((s.name + " " + s.desc + " " + s.url).toLowerCase())}">
         <div class="row">
           <div><label class="f">Nom de l’espace</label><input type="text" value="${esc(s.name)}" data-s="${s.id}" data-f="name"></div>
-          <div><label class="f">Lien de redirection</label><input type="text" inputmode="url" class="${s.url && !okUrl(s.url) ? "bad" : ""}" value="${esc(s.url)}" data-s="${s.id}" data-f="url" placeholder="https://..."></div>
+          <div><label class="f">Lien de redirection</label>
+            <input type="text" inputmode="url" class="${s.url && !valid ? "bad" : ""}" value="${esc(s.url)}" data-s="${s.id}" data-f="url" placeholder="https://... ou /login?service=...">
+          </div>
         </div>
+        <div data-url-preview="${s.id}">${urlPreviewHtml(s)}</div>
         <label class="f">Description</label><input type="text" value="${esc(s.desc)}" data-s="${s.id}" data-f="desc">
         <label class="f">Message de blocage de cet espace (vide = message du blocage général)</label>
         <textarea data-s="${s.id}" data-f="msg">${esc(s.msg)}</textarea>
@@ -676,9 +778,9 @@ function renderAdmin(){
         <div class="line between">
           ${sw(`data-s="${s.id}" data-f="blocked"`, s.blocked, "Bloquer cet espace", "danger")}
           <span class="line">
-            <button class="btn secondaire small" data-test="${s.id}" type="button" ${okUrl(s.url) ? "" : "disabled"}>Tester</button>
-            <button class="btn secondaire small" data-copy="${s.id}" type="button" ${okUrl(s.url) ? "" : "disabled"}>Copier</button>
-            <button class="btn secondaire small" data-qr="${s.id}" type="button" ${okUrl(s.url) ? "" : "disabled"}>QR</button>
+            <button class="btn secondaire small" data-test="${s.id}" type="button" ${valid ? "" : "disabled"}>Tester</button>
+            <button class="btn secondaire small" data-copy="${s.id}" type="button" ${valid ? "" : "disabled"}>Copier</button>
+            <button class="btn secondaire small" data-qr="${s.id}" type="button" ${valid ? "" : "disabled"}>QR</button>
             <button class="btn secondaire small" data-dup="${s.id}" type="button">Dupliquer</button>
             <button class="btn secondaire small" data-up="${s.id}" type="button" ${i === 0 ? "disabled" : ""}>Monter</button>
             <button class="btn secondaire small" data-down="${s.id}" type="button" ${i === db.spaces.length - 1 ? "disabled" : ""}>Descendre</button>
@@ -716,6 +818,11 @@ function renderAdmin(){
         <input type="email" id="sContact" data-g="contactEmail" value="${esc(db.contactEmail || "")}">
         <p class="hint">Affichée comme lien « Signaler » sur la page publique.</p>
       </div>
+      <div class="box"><h3>Serveur Pronote</h3>
+        <p class="hint">Utilisé pour compléter automatiquement les liens Pronote commençant par <code>/login?service=…</code>. Indiquez l’adresse de base, par exemple <code>http://desktop-f416j0f/pronote</code> ou <code>https://pronote.mon-college.fr/pronote</code>.</p>
+        <label class="f" for="pBase">URL de base du serveur Pronote (optionnel)</label>
+        <input type="url" id="pBase" data-g="pronoteBase" value="${esc(db.pronoteBase || "")}" placeholder="http://desktop-f416j0f/pronote">
+      </div>
       <div class="box"><h3>Page publique</h3>
         <p class="hint">Ouvrez la page telle que la voient les visiteurs, sans quitter l’administration.</p>
         <button class="btn secondaire" id="previewBtn" type="button">Aperçu dans un nouvel onglet</button>
@@ -751,7 +858,24 @@ function renderAdmin(){
   $("#admin").scrollTop = keep;
 }
 
-/* ---------- Filtre de recherche admin ---------- */
+function updateUrlPreview(spaceId){
+  const s = db.spaces.find(x => x.id === spaceId);
+  if(!s) return;
+  const box = document.querySelector(`[data-url-preview="${spaceId}"]`);
+  const inp = document.querySelector(`[data-s="${spaceId}"][data-f="url"]`);
+  const valid = okUrl(getSpaceUrl(s));
+  if(box) box.innerHTML = urlPreviewHtml(s);
+  if(inp){
+    inp.classList.toggle("bad", !!inp.value.trim() && !valid);
+    const testBtn = document.querySelector(`[data-test="${spaceId}"]`);
+    const copyBtn = document.querySelector(`[data-copy="${spaceId}"]`);
+    const qrBtn = document.querySelector(`[data-qr="${spaceId}"]`);
+    if(testBtn) testBtn.disabled = !valid;
+    if(copyBtn) copyBtn.disabled = !valid;
+    if(qrBtn) qrBtn.disabled = !valid;
+  }
+}
+
 function filterSpaces(){
   const q = ($("#spaceSearch")?.value || "").toLowerCase().trim();
   document.querySelectorAll("[data-space-box]").forEach(el => {
@@ -826,12 +950,14 @@ A.addEventListener("click", async e => {
   }
   else if(d.test){
     const s = db.spaces.find(x => x.id === d.test);
-    if(s && okUrl(s.url)) window.open(s.url, "_blank", "noopener");
+    const target = s ? getSpaceUrl(s) : "";
+    if(okUrl(target)) window.open(target, "_blank", "noopener");
     return;
   }
   else if(d.copy){
     const s = db.spaces.find(x => x.id === d.copy);
-    if(s && okUrl(s.url)) copyText(s.url, "Lien copié dans le presse-papiers");
+    const target = s ? getSpaceUrl(s) : "";
+    if(okUrl(target)) copyText(target, "Lien Pronote copié");
     return;
   }
   else if(d.qr){
@@ -857,7 +983,6 @@ function apply(el, v){
   }else if(el.dataset.s){
     const s = db.spaces.find(x => x.id === el.dataset.s); if(!s) return;
     s[el.dataset.f] = v;
-    if(el.dataset.f === "url") el.classList.toggle("bad", !!v && !okUrl(v));
   }else if(el.dataset.g){
     db[el.dataset.g] = v;
     renderHeader();
@@ -873,6 +998,17 @@ A.addEventListener("input", e => {
   if(el.id === "spaceSearch"){ filterSpaces(); return; }
   if(el.type === "checkbox" || el.tagName === "SELECT" || el.id === "nc") return;
   apply(el, el.value);
+  if(el.dataset.f === "url") updateUrlPreview(el.dataset.s);
+  if(el.dataset.g === "pronoteBase"){
+    document.querySelectorAll("[data-url-preview]").forEach(box => {
+      const id = box.dataset.urlPreview;
+      const s = db.spaces.find(x => x.id === id);
+      if(s){
+        box.innerHTML = urlPreviewHtml(s);
+        updateUrlPreview(id);
+      }
+    });
+  }
 });
 
 A.addEventListener("change", e => {
@@ -882,8 +1018,20 @@ A.addEventListener("change", e => {
   else if(el.tagName === "SELECT") apply(el, el.value);
   else if(el.dataset.f === "url"){
     let v = el.value.trim();
-    if(v && !/^https?:\/\//i.test(v) && /^[\w-]+(\.[\w-]+)+/.test(v)) v = "https://" + v;
-    el.value = v; apply(el, v);
+    if(v && !/^https?:\/\//i.test(v)){
+      /* Si c'est un /login?service=... résolvable, on le complète directement */
+      const resolved = resolvePronoteUrl(v, db.pronoteBase);
+      if(/^\/?login/i.test(v) && okUrl(resolved) && !resolved.startsWith(location.origin + "/login")){
+        v = resolved;
+      }else{
+        const h = v.split("/")[0].split(":")[0];
+        if(isLocalHost(h) && !/^https?:\/\//i.test(v)) v = "http://" + v;
+        else if(/^[\w-]+(\.[\w-]+)+/.test(v)) v = "https://" + v;
+      }
+    }
+    el.value = v;
+    apply(el, v);
+    updateUrlPreview(el.dataset.s);
   }
   else if(el.dataset.f === "blockFrom" || el.dataset.f === "blockTo"){
     apply(el, el.value); renderAdmin();
@@ -911,6 +1059,33 @@ document.addEventListener("keydown", e => {
   }
 });
 
+/* ---------- Redirection si /login?service=... arrive sur Vercel ---------- */
+function handleDirectPronoteLogin(){
+  const p = location.pathname.replace(/\/+$/, "");
+  if(!/\/login$/i.test(p)) return false;
+
+  const raw = location.pathname + location.search;
+  const target = resolvePronoteUrl(raw, db.pronoteBase);
+  const sameOriginLogin = target.startsWith(location.origin + "/login");
+
+  if(okUrl(target) && !sameOriginLogin){
+    location.replace(target);
+    return true;
+  }
+
+  $("#pageTitle").textContent = "Connexion Pronote";
+  $("#intro").hidden = true;
+  $("#view").innerHTML = `
+    <div class="info attention"><p>Ce lien est une page de connexion Pronote (<code>/login?service=…</code>), mais l’adresse de votre serveur Pronote n’est pas encore configurée.</p></div>
+    <div class="carte"><span class="badge">Configuration</span>
+      <h2>Adresse du serveur Pronote requise</h2>
+      <p>Ouvrez <strong>Administration → Paramètres</strong> et renseignez « Serveur Pronote (URL de base) », par exemple <code>http://desktop-f416j0f/pronote</code>. Le portail complétera alors automatiquement ce lien.</p>
+      <p>Vous pouvez aussi utiliser un lien complet dans l’espace concerné.</p>
+      <a class="btn" href="#/">Retour au portail</a>
+    </div>`;
+  return true;
+}
+
 /* ---------- Rafraîchissement automatique ---------- */
 async function refreshIfChanged(){
   if(loadError) return;
@@ -928,7 +1103,7 @@ async function refreshIfChanged(){
       const el = document.getElementById(activeId);
       if(el && typeof el.focus === "function") el.focus();
     }
-  }catch(e){ /* silencieux */ }
+  }catch(e){}
 }
 setInterval(refreshIfChanged, 60000);
 document.addEventListener("visibilitychange", () => { if(!document.hidden) refreshIfChanged(); });
@@ -939,6 +1114,7 @@ async function init(){
   try{ db = mergeData(await Store.loadPublic()); if(!db.codeHash) db.codeHash = await hashCode(DEFAULT_CODE); loadError = null; }
   catch(e){ loadError = e && e.message ? e.message : "réseau"; }
   renderHeader(); renderBanners(); renderView();
+  if(!loadError) handleDirectPronoteLogin();
 }
 init();
 </script>
