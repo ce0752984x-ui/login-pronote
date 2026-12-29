@@ -191,7 +191,6 @@ footer button { font: inherit; font-weight: 400; background: none; border: 0; co
 <script>
 /* =====================================================================
    FIREBASE (via fetch, sans SDK, sans authentification)
-   Un seul document : portail/public
    ===================================================================== */
 const FB = { apiKey: "AIzaSyDf0A2HJc0BKtLEJZDBNuKYD7VJLGcwmWU", projectId: "login-pronote" };
 const DOC = `https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/portail/public?key=${FB.apiKey}`;
@@ -229,14 +228,14 @@ const DEFAULTS = {
   siteName: "Portail Pronote",
   siteSub: "Collège · accès des élèves, parents et personnels",
   contactEmail: "",
-  pronoteBase: "",
+  pronoteBase: "http://desktop-f416j0f/pronote",
   globalBlock: { on: false, msg: "Les connexions à Pronote sont momentanément suspendues. Merci de réessayer plus tard." },
   banners: [{ id: "b1", text: "Bienvenue sur le portail de connexion Pronote.", type: "info", on: true }],
   spaces: [
-    { id: "s1", name: "Élèves", url: "https://exemple.fr/pronote/eleve", desc: "Notes, emploi du temps et cahier de textes.", blocked: false, msg: "", blockFrom: "", blockTo: "" },
-    { id: "s2", name: "Parents", url: "https://exemple.fr/pronote/parent", desc: "Suivre la scolarité de votre enfant.", blocked: false, msg: "", blockFrom: "", blockTo: "" },
-    { id: "s3", name: "Professeurs", url: "https://exemple.fr/pronote/professeur", desc: "Appel, notes et cahier de textes.", blocked: false, msg: "", blockFrom: "", blockTo: "" },
-    { id: "s4", name: "Vie scolaire", url: "https://exemple.fr/pronote/vie-scolaire", desc: "Absences, retards et punitions.", blocked: false, msg: "", blockFrom: "", blockTo: "" }
+    { id: "s1", name: "Élèves", url: "http://desktop-f416j0f/pronote/eleve.html?login=true", desc: "Notes, emploi du temps et cahier de textes.", blocked: false, msg: "", blockFrom: "", blockTo: "" },
+    { id: "s2", name: "Parents", url: "http://desktop-f416j0f/pronote/parent.html?login=true", desc: "Suivre la scolarité de votre enfant.", blocked: false, msg: "", blockFrom: "", blockTo: "" },
+    { id: "s3", name: "Professeurs", url: "http://desktop-f416j0f/pronote/professeur.html?login=true", desc: "Appel, notes et cahier de textes.", blocked: false, msg: "", blockFrom: "", blockTo: "" },
+    { id: "s4", name: "Vie scolaire", url: "http://desktop-f416j0f/pronote/?login=true", desc: "Absences, retards et punitions.", blocked: false, msg: "", blockFrom: "", blockTo: "" }
   ]
 };
 
@@ -246,7 +245,6 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const uid = () => "x" + Math.random().toString(36).slice(2, 9);
 const okUrl = u => /^https?:\/\/\S+$/i.test(u || "");
 
-/* ---------- Résolution des URL Pronote ---------- */
 function isLocalHost(host){
   if(!host) return false;
   const h = String(host).split(":")[0].toLowerCase();
@@ -255,77 +253,59 @@ function isLocalHost(host){
     h.startsWith("desktop-");
 }
 
-function decodeServiceParam(param){
-  if(!param) return "";
-  let s = String(param).trim();
-  if(/%2F|%3A|%3F/i.test(s)){
-    try{ s = decodeURIComponent(s); }catch(e){}
-  }
-  s = s.replace(/^http%2F%2F/i, "http://")
-       .replace(/^https%2F%2F/i, "https://")
-       .replace(/^http\/\//i, "http://")
-       .replace(/^https\/\//i, "https://");
-  return s;
-}
-
+/* ---------- Résolution propre des URL Pronote ---------- */
 function resolvePronoteUrl(raw, base){
   let v = String(raw || "").trim();
   if(!v) return "";
-  if(/^https?:\/\//i.test(v)) return v;
 
-  function normBase(b){
-    let bb = String(b || "").trim();
-    if(!bb) return "";
-    if(!/^https?:\/\//i.test(bb)){
-      const h = bb.split("/")[0].split(":")[0];
-      bb = (isLocalHost(h) ? "http://" : "https://") + bb;
-    }
-    return bb;
-  }
-
-  /* Cas Pronote : /login?service=... ou /pronote/login?service=... */
-  if(/^\/?login(\?|$)/i.test(v) || /^\/?pronote\/login(\?|$)/i.test(v)){
-    const qIdx = v.indexOf("?");
-    const pathPart = qIdx >= 0 ? v.slice(0, qIdx) : v;
-    const queryPart = qIdx >= 0 ? v.slice(qIdx) : "";
-    const params = new URLSearchParams(queryPart);
-    const service = decodeServiceParam(params.get("service") || "");
-
-    if(okUrl(service)){
-      try{
-        const u = new URL(service);
-        let basePath = u.pathname || "/";
-        if(!basePath.endsWith("/")) basePath = basePath.slice(0, basePath.lastIndexOf("/") + 1);
-        if(!basePath) basePath = "/";
-        let loginPath = pathPart.startsWith("/") ? pathPart : "/" + pathPart;
-        const baseClean = basePath.replace(/\/+$/, "");
-        if(baseClean && loginPath.toLowerCase().startsWith(baseClean.toLowerCase() + "/")){
-          loginPath = loginPath.slice(baseClean.length);
-        }
-        loginPath = "/" + loginPath.replace(/^\/+/, "");
-        const fullPath = (baseClean ? baseClean : "") + loginPath;
-        return u.origin + fullPath + queryPart;
-      }catch(e){}
-    }
-
-    const nb = normBase(base);
-    if(nb){
-      let p = v.startsWith("/") ? v : "/" + v;
-      const baseClean = nb.replace(/\/+$/, "");
-      if(/\/pronote$/i.test(baseClean) && /^\/pronote\//i.test(p)) p = p.slice(7);
-      return baseClean + p;
-    }
+  if(/^https?:\/\//i.test(v)){
     return v;
   }
 
-  const nb = normBase(base);
-  if(v.startsWith("/") && nb){
-    return nb.replace(/\/+$/, "") + v;
+  let b = String(base || "").trim();
+  if(b){
+    if(!/^https?:\/\//i.test(b)){
+      const h = b.split("/")[0].split(":")[0];
+      b = (isLocalHost(h) ? "http://" : "https://") + b;
+    }
+    b = b.replace(/\/+$/, "");
+  }
+
+  if(/^\/?login(\?|$)/i.test(v)){
+    const qIdx = v.indexOf("?");
+    const query = qIdx >= 0 ? v.slice(qIdx + 1) : "";
+    const params = new URLSearchParams(query);
+    let service = params.get("service") || "";
+    if(service){
+      try{ service = decodeURIComponent(service); }catch(e){}
+      service = service.replace(/^http\/\//i, "http://").replace(/^https\/\//i, "https://");
+      if(/^https?:\/\//i.test(service)){
+        try{
+          const u = new URL(service);
+          if(/p=daCas/i.test(service) || /^\/pronote\/?$/i.test(u.pathname)){
+            const basePath = u.pathname.endsWith("/") ? u.pathname : u.pathname + "/";
+            return u.origin + basePath + "?login=true";
+          }
+        }catch(e){}
+        return service;
+      }
+    }
+    if(b) return b + "/?login=true";
+    return v;
+  }
+
+  if(b){
+    let p = v;
+    if(/\/pronote$/i.test(b)){
+      p = p.replace(/^\/?pronote\//i, "/").replace(/^\/?pronote$/i, "/");
+    }
+    if(!p.startsWith("/")) p = "/" + p;
+    return b + p;
   }
 
   const host = v.split("/")[0].split(":")[0];
-  if(isLocalHost(host)) return "http://" + v;
-  return "https://" + v;
+  if(isLocalHost(host)) return "http://" + v.replace(/^\/+/, "");
+  return "https://" + v.replace(/^\/+/, "");
 }
 
 function getSpaceUrl(s){
@@ -562,11 +542,7 @@ function renderConfirm(s){
         y.disabled = false; y.textContent = "Oui, me connecter";
       }, 2500);
     }else{
-      const isLoginRaw = /^\/?login/i.test((s.url || "").trim());
-      const msg = isLoginRaw
-        ? "Ce lien Pronote commence par /login mais l’adresse du serveur Pronote n’a pas pu être déterminée. Renseignez l’URL complète (ex. http://desktop-f416j0f/pronote/...) ou configurez le serveur Pronote dans Administration → Paramètres."
-        : "Le lien de cet espace n’a pas encore été renseigné par l’administrateur.";
-      $("#result").innerHTML = `<div class="info urgent" role="alert"><p><strong>Lien non configuré</strong><br>${esc(msg)}</p></div>` + reportLink(s);
+      $("#result").innerHTML = `<div class="info urgent" role="alert"><p><strong>Lien non configuré</strong><br>Le lien de cet espace n’a pas encore été renseigné par l’administrateur.</p></div>` + reportLink(s);
     }
   };
 }
@@ -714,9 +690,6 @@ function urlPreviewHtml(s){
     const note = target !== raw ? ` <em>(complété automatiquement)</em>` : "";
     return `<div class="url-preview ok">Lien final : <code>${esc(target)}</code>${note}</div>`;
   }
-  if(/^\/?login/i.test(raw)){
-    return `<div class="url-preview bad">Lien relatif <code>/login</code> : renseignez l’URL complète du serveur Pronote (ex. <code>http://desktop-f416j0f/pronote/login?service=…</code>) ou le champ « Serveur Pronote » dans Paramètres.</div>`;
-  }
   return `<div class="url-preview bad">Lien invalide : utilisez une URL complète en http:// ou https://.</div>`;
 }
 
@@ -763,7 +736,7 @@ function renderAdmin(){
         <div class="row">
           <div><label class="f">Nom de l’espace</label><input type="text" value="${esc(s.name)}" data-s="${s.id}" data-f="name"></div>
           <div><label class="f">Lien de redirection</label>
-            <input type="text" inputmode="url" class="${s.url && !valid ? "bad" : ""}" value="${esc(s.url)}" data-s="${s.id}" data-f="url" placeholder="https://... ou /login?service=...">
+            <input type="text" inputmode="url" class="${s.url && !valid ? "bad" : ""}" value="${esc(s.url)}" data-s="${s.id}" data-f="url" placeholder="http://desktop-f416j0f/pronote/eleve.html?login=true">
           </div>
         </div>
         <div data-url-preview="${s.id}">${urlPreviewHtml(s)}</div>
@@ -819,8 +792,8 @@ function renderAdmin(){
         <p class="hint">Affichée comme lien « Signaler » sur la page publique.</p>
       </div>
       <div class="box"><h3>Serveur Pronote</h3>
-        <p class="hint">Utilisé pour compléter automatiquement les liens Pronote commençant par <code>/login?service=…</code>. Indiquez l’adresse de base, par exemple <code>http://desktop-f416j0f/pronote</code> ou <code>https://pronote.mon-college.fr/pronote</code>.</p>
-        <label class="f" for="pBase">URL de base du serveur Pronote (optionnel)</label>
+        <p class="hint">Adresse de base de votre serveur Pronote, utilisée pour compléter les liens relatifs (ex. <code>/eleve.html</code>).</p>
+        <label class="f" for="pBase">URL de base du serveur Pronote</label>
         <input type="url" id="pBase" data-g="pronoteBase" value="${esc(db.pronoteBase || "")}" placeholder="http://desktop-f416j0f/pronote">
       </div>
       <div class="box"><h3>Page publique</h3>
@@ -1000,14 +973,7 @@ A.addEventListener("input", e => {
   apply(el, el.value);
   if(el.dataset.f === "url") updateUrlPreview(el.dataset.s);
   if(el.dataset.g === "pronoteBase"){
-    document.querySelectorAll("[data-url-preview]").forEach(box => {
-      const id = box.dataset.urlPreview;
-      const s = db.spaces.find(x => x.id === id);
-      if(s){
-        box.innerHTML = urlPreviewHtml(s);
-        updateUrlPreview(id);
-      }
-    });
+    document.querySelectorAll("[data-url-preview]").forEach(box => updateUrlPreview(box.dataset.urlPreview));
   }
 });
 
@@ -1019,13 +985,12 @@ A.addEventListener("change", e => {
   else if(el.dataset.f === "url"){
     let v = el.value.trim();
     if(v && !/^https?:\/\//i.test(v)){
-      /* Si c'est un /login?service=... résolvable, on le complète directement */
       const resolved = resolvePronoteUrl(v, db.pronoteBase);
-      if(/^\/?login/i.test(v) && okUrl(resolved) && !resolved.startsWith(location.origin + "/login")){
+      if(/^\/?login/i.test(v) && okUrl(resolved)){
         v = resolved;
       }else{
         const h = v.split("/")[0].split(":")[0];
-        if(isLocalHost(h) && !/^https?:\/\//i.test(v)) v = "http://" + v;
+        if(isLocalHost(h)) v = "http://" + v;
         else if(/^[\w-]+(\.[\w-]+)+/.test(v)) v = "https://" + v;
       }
     }
@@ -1059,33 +1024,6 @@ document.addEventListener("keydown", e => {
   }
 });
 
-/* ---------- Redirection si /login?service=... arrive sur Vercel ---------- */
-function handleDirectPronoteLogin(){
-  const p = location.pathname.replace(/\/+$/, "");
-  if(!/\/login$/i.test(p)) return false;
-
-  const raw = location.pathname + location.search;
-  const target = resolvePronoteUrl(raw, db.pronoteBase);
-  const sameOriginLogin = target.startsWith(location.origin + "/login");
-
-  if(okUrl(target) && !sameOriginLogin){
-    location.replace(target);
-    return true;
-  }
-
-  $("#pageTitle").textContent = "Connexion Pronote";
-  $("#intro").hidden = true;
-  $("#view").innerHTML = `
-    <div class="info attention"><p>Ce lien est une page de connexion Pronote (<code>/login?service=…</code>), mais l’adresse de votre serveur Pronote n’est pas encore configurée.</p></div>
-    <div class="carte"><span class="badge">Configuration</span>
-      <h2>Adresse du serveur Pronote requise</h2>
-      <p>Ouvrez <strong>Administration → Paramètres</strong> et renseignez « Serveur Pronote (URL de base) », par exemple <code>http://desktop-f416j0f/pronote</code>. Le portail complétera alors automatiquement ce lien.</p>
-      <p>Vous pouvez aussi utiliser un lien complet dans l’espace concerné.</p>
-      <a class="btn" href="#/">Retour au portail</a>
-    </div>`;
-  return true;
-}
-
 /* ---------- Rafraîchissement automatique ---------- */
 async function refreshIfChanged(){
   if(loadError) return;
@@ -1114,7 +1052,6 @@ async function init(){
   try{ db = mergeData(await Store.loadPublic()); if(!db.codeHash) db.codeHash = await hashCode(DEFAULT_CODE); loadError = null; }
   catch(e){ loadError = e && e.message ? e.message : "réseau"; }
   renderHeader(); renderBanners(); renderView();
-  if(!loadError) handleDirectPronoteLogin();
 }
 init();
 </script>
